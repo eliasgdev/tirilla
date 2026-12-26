@@ -10,13 +10,14 @@ const AYUDA = `Uso: tirilla <recibo.json | -> [opciones]
 
   Sin opciones muestra la vista previa.
   --imprimir <host[:puerto]>  manda el recibo a una impresora de red
+  --svg                       escribe la vista previa como imagen SVG
   --bytes                     escribe los bytes ESC/POS en la salida
   --papel <58|80>             ancho del rollo (por defecto, el del archivo u 80)`;
 
 try {
   const { values: v, positionals: [archivo] } = parseArgs({
     allowPositionals: true,
-    options: { imprimir: { type: 'string' }, bytes: { type: 'boolean' }, papel: { type: 'string' }, ayuda: { type: 'boolean', short: 'h' } },
+    options: { imprimir: { type: 'string' }, bytes: { type: 'boolean' }, svg: { type: 'boolean' }, papel: { type: 'string' }, ayuda: { type: 'boolean', short: 'h' } },
   });
   if (v.ayuda || !archivo) {
     console.log(AYUDA);
@@ -39,7 +40,8 @@ try {
     const [host, puerto] = v.imprimir.split(':');
     await imprimirEnRed(t.bytes(), { host, ...(puerto && { puerto: Number(puerto) }) });
     console.log(`Enviado a ${v.imprimir}`);
-  } else if (v.bytes) process.stdout.write(t.bytes());
+  } else if (v.svg) process.stdout.write(t.svg());
+  else if (v.bytes) process.stdout.write(t.bytes());
   else process.stdout.write(t.vistaPrevia());
 } catch (e) {
   console.error(`tirilla: ${e.message}`);

@@ -43,6 +43,8 @@ export class Tirilla {
   abrirCajon(): this;
   bytes(): Uint8Array;
   vistaPrevia(): string;
+  /** El recibo como imagen SVG. */
+  svg(): string;
 }
 
 export function tirilla(opciones?: OpcionesTirilla): Tirilla;
