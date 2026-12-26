@@ -41,6 +41,11 @@ test('una imagen negra quema todos los puntos y una transparente ninguno', () =>
   assert.ok(aPuntos(lisa(10, 10, [255, 255, 255, 255]), 16).puntos.every((p) => p === 0));
 });
 
+test('un logo casi negro sale sólido y un fondo casi blanco queda limpio', () => {
+  assert.ok(aPuntos(lisa(32, 32, [30, 30, 30, 255]), 32).puntos.every((p) => p === 1));
+  assert.ok(aPuntos(lisa(32, 32, [235, 235, 235, 255]), 32).puntos.every((p) => p === 0));
+});
+
 test('un gris medio queda como trama, con la mitad de los puntos', () => {
   const { puntos } = aPuntos(lisa(64, 64, [128, 128, 128, 255]), 64);
   const quemados = puntos.reduce((a, b) => a + b) / puntos.length;

@@ -29,7 +29,10 @@ function reducir({ width, height, data }, ancho, alto) {
           suma += ((255 - luz) * data[p + 3]) / 255;
         }
       }
-      salida[y * ancho + x] = suma / ((y1 - y0) * (x1 - x0));
+      // Lo casi negro sale negro y lo casi blanco, blanco: sin esto, un logo gris
+      // muy oscuro queda salpicado de puntos blancos.
+      const oscuridad = suma / ((y1 - y0) * (x1 - x0));
+      salida[y * ancho + x] = Math.min(255, Math.max(0, ((oscuridad - 32) * 255) / 191));
     }
   }
   return salida;
