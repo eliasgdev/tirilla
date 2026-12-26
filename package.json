@@ -1,0 +1,24 @@
+{
+  "name": "tirilla",
+  "version": "0.1.0",
+  "description": "Recibos para impresora térmica (ESC/POS) en español: tildes que salen bien, columnas que cuadran y vista previa sin gastar papel. Sin dependencias.",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "default": "./src/index.js"
+    },
+    "./red": {
+      "types": "./src/red.d.ts",
+      "default": "./src/red.js"
+    }
+  },
+  "types": "./src/index.d.ts",
+  "bin": { "tirilla": "bin/tirilla.js" },
+  "files": ["src", "bin"],
+  "engines": { "node": ">=18" },
+  "scripts": { "test": "node --test tests/*.test.js" },
+  "keywords": ["esc-pos", "escpos", "impresora-termica", "recibo", "tirilla", "pos", "thermal-printer", "español"],
+  "repository": { "type": "git", "url": "git+https://github.com/eliasgdev/tirilla.git" },
+  "license": "MIT"
+}
