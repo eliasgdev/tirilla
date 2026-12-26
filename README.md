@@ -2,30 +2,13 @@
 
 Recibos para impresora térmica (ESC/POS) desde JavaScript, pensados en español. Sin dependencias y con tipos para TypeScript.
 
-```
-               ▄ ▄
-               ▀ ▀
-           █████████▀▄
-           █████████ ▄
-           ▀███████▀▀
-
-      C a f é   Ñ a n d ú
-     Cra. 7 # 45-10, Bogotá
---------------------------------
-2 Tinto                   $5.000
-1 Pandebono con bocadillo $6.500
-y queso campesino
---------------------------------
-TOTAL                    $11.500
-
-    ¡Gracias por tu visita!
-```
+<img src="ejemplos/cafeteria.svg" alt="Recibo de ejemplo con logo, productos, total, QR y código de barras" width="300">
 
 ## Por qué
 
 - **Las tildes salen mal.** Las térmicas no entienden UTF-8. `tirilla` elige la tabla CP858 y traduce cada letra; lo que no existe en ella lo cambia por algo legible.
 - **Las columnas no cuadran.** Un nombre largo baja de renglón y el precio nunca se parte ni se recorta.
-- **Probar gasta papel.** `vistaPrevia()` devuelve el recibo en texto, útil también en las pruebas.
+- **Probar gasta papel.** `svg()` devuelve el recibo como imagen y `vistaPrevia()`, en texto.
 - **Un texto puede traer órdenes.** Los caracteres de control se quitan: el nombre de un producto no puede abrir el cajón de dinero.
 
 ## Instalación
@@ -40,7 +23,7 @@ npm install github:eliasgdev/tirilla
 import { tirilla, pesos } from 'tirilla';
 import { imprimirEnRed } from 'tirilla/red';
 import { leerPNG } from 'tirilla/png';
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 
 const recibo = tirilla({ papel: 80 })
   .logo(leerPNG(readFileSync('logo.png')))
@@ -54,7 +37,8 @@ const recibo = tirilla({ papel: 80 })
   .qr('https://example.com/recibo/123')
   .cortar();
 
-console.log(recibo.vistaPrevia());
+console.log(recibo.vistaPrevia());          // en texto
+writeFileSync('recibo.svg', recibo.svg()); // como imagen
 await imprimirEnRed(recibo.bytes(), { host: '192.168.1.50' });
 ```
 
@@ -79,12 +63,19 @@ await imprimirEnRed(recibo.bytes(), { host: '192.168.1.50' });
 
 ### Códigos de barras
 
-En EAN puedes pasar el código sin el último dígito y `tirilla` lo calcula; si lo pasas completo, lo revisa. Un código que no cabe en el papel lanza un error, porque la impresora no avisa: deja el espacio vacío. En la vista previa las barras son un dibujo, no se pueden escanear.
+En EAN puedes pasar el código sin el último dígito y `tirilla` lo calcula; si lo pasas completo, lo revisa. Un código que no cabe en el papel lanza un error, porque la impresora no avisa: deja el espacio vacío. El QR se achica solo hasta caber, si no le pasas `tamano`.
+
+### Vista previa
+
+`svg()` devuelve la imagen como texto SVG, a un punto de impresora por unidad: sirve en Node y en el navegador. El logo sale punto por punto y los códigos se pueden escanear desde la pantalla. La letra es la del equipo, así que se parece a la de la impresora pero no es idéntica, y la impresora puede elegir otro dibujo de QR para el mismo contenido.
+
+`vistaPrevia()` devuelve solo texto, para la terminal y las pruebas; ahí las barras son un adorno.
 
 ## Desde la terminal
 
 ```bash
-tirilla ejemplos/cafeteria.json                           # vista previa
+tirilla ejemplos/cafeteria.json                           # vista previa en texto
+tirilla ejemplos/cafeteria.json --svg > recibo.svg         # como imagen
 tirilla ejemplos/cafeteria.json --imprimir 192.168.1.50   # a la impresora
 ```
 
@@ -94,9 +85,7 @@ El número de la tabla CP858 depende de la marca. El habitual es 19; si no es el
 
 ## Estado
 
-Versión 0.2. Los bytes están probados contra la especificación, todavía no en una lista de impresoras reales. Si lo pruebas en la tuya, cuéntalo en un issue con la marca y el modelo.
-
-Lo que sigue: vista previa en imagen.
+Versión 0.3. Los bytes están probados contra la especificación, y los códigos de la vista previa, con un lector; falta probarlo en impresoras reales. Si lo pruebas en la tuya, cuéntalo en un issue con la marca y el modelo.
 
 ## Licencia
 
