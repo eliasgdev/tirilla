@@ -1,6 +1,6 @@
 {
   "name": "tirilla",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Recibos para impresora térmica (ESC/POS) en español: tildes que salen bien, columnas que cuadran y vista previa sin gastar papel. Sin dependencias.",
   "type": "module",
   "exports": {
@@ -11,6 +11,10 @@
     "./red": {
       "types": "./src/red.d.ts",
       "default": "./src/red.js"
+    },
+    "./png": {
+      "types": "./src/png.d.ts",
+      "default": "./src/png.js"
     }
   },
   "types": "./src/index.d.ts",

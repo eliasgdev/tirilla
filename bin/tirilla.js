@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 import { readFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { tirilla } from '../src/index.js';
+import { leerPNG } from '../src/png.js';
 import { imprimirEnRed } from '../src/red.js';
 
 const AYUDA = `Uso: tirilla <recibo.json | -> [opciones]
@@ -24,10 +26,12 @@ try {
   if (!Array.isArray(pasos)) throw new TypeError('El archivo necesita una lista `pasos`');
   if (v.papel) opciones.papel = Number(v.papel);
 
-  const permitidos = ['texto', 'titulo', 'centro', 'fila', 'separador', 'espacio', 'qr', 'cortar', 'abrirCajon'];
+  const permitidos = ['texto', 'titulo', 'centro', 'fila', 'separador', 'espacio', 'qr', 'barras', 'logo', 'cortar', 'abrirCajon'];
   const t = tirilla(opciones);
   for (const [paso, ...datos] of pasos) {
     if (!permitidos.includes(paso)) throw new TypeError(`Paso desconocido: ${paso}. Hay: ${permitidos.join(', ')}`);
+    // El logo se escribe como la ruta de un PNG, al lado del recibo.
+    if (paso === 'logo') datos[0] = leerPNG(readFileSync(resolve(archivo === '-' ? '.' : dirname(archivo), String(datos[0]))));
     t[paso](...datos);
   }
 
