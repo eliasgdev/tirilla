@@ -2,6 +2,8 @@ import { prepararBarras } from './barras.js';
 import { codificar, limpiar } from './codificacion.js';
 import { fila, partir } from './columnas.js';
 import { aPuntos, bytesImagen, dibujar, revisarImagen } from './imagen.js';
+import { ladoQR, versionQR } from './qr.js';
+import { aSVG } from './svg.js';
 
 const ESC = 0x1b;
 const GS = 0x1d;
@@ -81,13 +83,21 @@ export class Tirilla {
     return this;
   }
 
-  /** QR dibujado por la impresora. `tamano` son los puntos de cada cuadro (1 a 16). */
-  qr(contenido, { tamano = 6, correccion = 'M' } = {}) {
+  /**
+   * QR dibujado por la impresora. `tamano` son los puntos de cada cuadro (1 a
+   * 16); si no lo pasas, usa 6 y baja hasta que quepa en el papel.
+   */
+  qr(contenido, { tamano, correccion = 'M' } = {}) {
     const datos = new TextEncoder().encode(String(contenido ?? ''));
-    if (!datos.length || datos.length > 2331) throw new RangeError('El QR lleva entre 1 y 2331 bytes');
-    if (!Number.isInteger(tamano) || tamano < 1 || tamano > 16) throw new RangeError('`tamano` va de 1 a 16');
     if (!(correccion in CORRECCION)) throw new TypeError('`correccion` es L, M, Q o H');
-    this.#pasos.push({ tipo: 'qr', contenido: String(contenido), datos, tamano, correccion });
+    if (tamano !== undefined && (!Number.isInteger(tamano) || tamano < 1 || tamano > 16)) throw new RangeError('`tamano` va de 1 a 16');
+    const version = datos.length ? versionQR(datos.length, correccion) : null;
+    if (!version) throw new RangeError(`El QR está vacío o es demasiado largo para la corrección ${correccion}`);
+    const cabe = Math.floor(this.puntos / ladoQR(version));
+    if ((tamano ?? 1) > cabe) {
+      throw new RangeError(`El QR no cabe en este papel${cabe ? `: usa \`tamano\` de ${cabe} o menos` : ''}`);
+    }
+    this.#pasos.push({ tipo: 'qr', contenido: String(contenido), datos, tamano: tamano ?? Math.min(6, cabe), correccion });
     return this;
   }
 
@@ -167,6 +177,11 @@ export class Tirilla {
       }
     }
     return Uint8Array.from(salida);
+  }
+
+  /** El recibo como imagen SVG, con el logo, las barras y el QR de verdad. */
+  svg() {
+    return aSVG(this.#pasos, this.puntos);
   }
 
   /** Cómo va a quedar, en texto: para la terminal, las pruebas o la pantalla. */
