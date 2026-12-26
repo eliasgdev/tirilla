@@ -1,6 +1,7 @@
 {
   "papel": 58,
   "pasos": [
+    ["logo", "logo.png"],
     ["titulo", "Café Ñandú"],
     ["centro", "Cra. 7 # 45-10, Bogotá"],
     ["separador"],
@@ -11,6 +12,7 @@
     ["espacio"],
     ["centro", "¡Gracias por tu visita!"],
     ["qr", "https://example.com/recibo/123"],
+    ["barras", "FAC-00123"],
     ["cortar"]
   ]
 }
