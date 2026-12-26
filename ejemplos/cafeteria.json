@@ -1,0 +1,16 @@
+{
+  "papel": 58,
+  "pasos": [
+    ["titulo", "Café Ñandú"],
+    ["centro", "Cra. 7 # 45-10, Bogotá"],
+    ["separador"],
+    ["fila", "2 Tinto", "$5.000"],
+    ["fila", "1 Pandebono con bocadillo y queso campesino", "$6.500"],
+    ["separador"],
+    ["fila", "TOTAL", "$11.500", { "negrita": true }],
+    ["espacio"],
+    ["centro", "¡Gracias por tu visita!"],
+    ["qr", "https://example.com/recibo/123"],
+    ["cortar"]
+  ]
+}

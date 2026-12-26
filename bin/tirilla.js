@@ -1,0 +1,43 @@
+#!/usr/bin/env node
+import { readFileSync } from 'node:fs';
+import { parseArgs } from 'node:util';
+import { tirilla } from '../src/index.js';
+import { imprimirEnRed } from '../src/red.js';
+
+const AYUDA = `Uso: tirilla <recibo.json | -> [opciones]
+
+  Sin opciones muestra la vista previa.
+  --imprimir <host[:puerto]>  manda el recibo a una impresora de red
+  --bytes                     escribe los bytes ESC/POS en la salida
+  --papel <58|80>             ancho del rollo (por defecto, el del archivo u 80)`;
+
+try {
+  const { values: v, positionals: [archivo] } = parseArgs({
+    allowPositionals: true,
+    options: { imprimir: { type: 'string' }, bytes: { type: 'boolean' }, papel: { type: 'string' }, ayuda: { type: 'boolean', short: 'h' } },
+  });
+  if (v.ayuda || !archivo) {
+    console.log(AYUDA);
+    process.exit(v.ayuda ? 0 : 1);
+  }
+  const { pasos, ...opciones } = JSON.parse(readFileSync(archivo === '-' ? 0 : archivo, 'utf8'));
+  if (!Array.isArray(pasos)) throw new TypeError('El archivo necesita una lista `pasos`');
+  if (v.papel) opciones.papel = Number(v.papel);
+
+  const permitidos = ['texto', 'titulo', 'centro', 'fila', 'separador', 'espacio', 'qr', 'cortar', 'abrirCajon'];
+  const t = tirilla(opciones);
+  for (const [paso, ...datos] of pasos) {
+    if (!permitidos.includes(paso)) throw new TypeError(`Paso desconocido: ${paso}. Hay: ${permitidos.join(', ')}`);
+    t[paso](...datos);
+  }
+
+  if (v.imprimir) {
+    const [host, puerto] = v.imprimir.split(':');
+    await imprimirEnRed(t.bytes(), { host, ...(puerto && { puerto: Number(puerto) }) });
+    console.log(`Enviado a ${v.imprimir}`);
+  } else if (v.bytes) process.stdout.write(t.bytes());
+  else process.stdout.write(t.vistaPrevia());
+} catch (e) {
+  console.error(`tirilla: ${e.message}`);
+  process.exit(1);
+}
